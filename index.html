@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Kosmetik Simpel</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #fff5f8;
+            color: #333;
+        }
+        .header {
+            background-color: #d63384;
+            color: white;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.05);
+        }
+        .status-badge {
+            background-color: #28a745;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #d63384;
+            border-left: 5px solid #d63384;
+            padding-left: 10px;
+            margin-top: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            margin-bottom: 30px;
+        }
+        th, td {
+            border: 1px solid #f1cbdc;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f87cb4;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #fff9fb;
+        }
+        tr:hover {
+            background-color: #ffe6f0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Sistem Informasi Toko Kosmetik Simpel</h1>
+        <p>Database Lokal XAMPP Terhubung via API</p>
+    </div>
+
+    <div class="container">
+        <div id="status-koneksi" class="status-badge" style="background-color: #ffc107; color: #000;">
+            Memuat data dari database...
+        </div>
+
+        <h2>1. Data Produk</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Produk</th>
+                    <th>Nama Produk</th>
+                    <th>Harga</th>
+                    <th>Stok</th>
+                </tr>
+            </thead>
+            <tbody id="tabel-produk">
+                <tr><td colspan="4">Memuat data...</td></tr>
+            </tbody>
+        </table>
+
+        <h2>2. Data Pelanggan</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Pelanggan</th>
+                    <th>Nama Pelanggan</th>
+                    <th>No. HP</th>
+                </tr>
+            </thead>
+            <tbody id="tabel-pelanggan">
+                <tr><td colspan="3">Memuat data...</td></tr>
+            </tbody>
+        </table>
+
+        <h2>3. Data Transaksi Penjualan</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Penjualan</th>
+                    <th>ID Pelanggan</th>
+                    <th>ID Produk</th>
+                    <th>Jumlah</th>
+                    <th>Total Harga</th>
+                </tr>
+            </thead>
+            <tbody id="tabel-penjualan">
+                <tr><td colspan="5">Memuat data...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Fungsi format rupiah
+        function formatRupiah(angka) {
+            return "Rp " + parseInt(angka).toLocaleString('id-ID');
+        }
+
+        // Mengambil data dari file PHP
+        fetch('ambil_data.php')
+            .then(response => response.json())
+            .then(data => {
+                if(data.error) {
+                    document.getElementById('status-koneksi').style.backgroundColor = '#dc3545';
+                    document.getElementById('status-koneksi').innerText = '✗ ' + data.error;
+                    return;
+                }
+
+                // Set status berhasil
+                const status = document.getElementById('status-koneksi');
+                status.style.backgroundColor = '#28a745';
+                status.style.color = 'white';
+                status.innerText = '✓ Status Koneksi Database: Berhasil Terhubung ke localhost';
+
+                // 1. Tampilkan Produk
+                const tbodyProduk = document.getElementById('tabel-produk');
+                if(data.produk.length > 0) {
+                    tbodyProduk.innerHTML = data.produk.map(p => `
+                        <tr>
+                            <td>${p.id_produk}</td>
+                            <td>${p.nama_produk}</td>
+                            <td>${formatRupiah(p.harga)}</td>
+                            <td>${p.stok} bks/pcs</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbodyProduk.innerHTML = "<tr><td colspan='4'>Tidak ada data produk.</td></tr>";
+                }
+
+                // 2. Tampilkan Pelanggan
+                const tbodyPelanggan = document.getElementById('tabel-pelanggan');
+                if(data.pelanggan.length > 0) {
+                    tbodyPelanggan.innerHTML = data.pelanggan.map(pl => `
+                        <tr>
+                            <td>${pl.id_pelanggan}</td>
+                            <td>${pl.nama_pelanggan}</td>
+                            <td>${pl.no_hp}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbodyPelanggan.innerHTML = "<tr><td colspan='3'>Tidak ada data pelanggan.</td></tr>";
+                }
+
+                // 3. Tampilkan Penjualan
+                const tbodyPenjualan = document.getElementById('tabel-penjualan');
+                if(data.penjualan.length > 0) {
+                    tbodyPenjualan.innerHTML = data.penjualan.map(pj => `
+                        <tr>
+                            <td>${pj.id_penjualan}</td>
+                            <td>${pj.id_pelanggan}</td>
+                            <td>${pj.id_produk}</td>
+                            <td>${pj.jumlah}</td>
+                            <td>${pj.total_harga ? formatRupiah(pj.total_harga) : '-'}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbodyPenjualan.innerHTML = "<tr><td colspan='5'>Tidak ada data transaksi.</td></tr>";
+                }
+            })
+            .catch(err => {
+                document.getElementById('status-koneksi').style.backgroundColor = '#dc3545';
+                document.getElementById('status-koneksi').innerText = '✗ Gagal memuat data dari server.';
+                console.error(err);
+            });
+    </script>
+</body>
+</html>
